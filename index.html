@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tabela de disponibilidade do Residencial Morumbi: unidades disponíveis, áreas e preços de tabela.">
+<title>Residencial Morumbi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabeçalho curto + resumo em fichas + fachada do prédio com andares em linhas, do 14º ao 1º */
+:root {
+  --bg: #f5f6f4;
+  --surface: #ffffff;
+  --fg: #1d2420;
+  --muted: #5d6862;
+  --line: #dde2de;
+  --accent: #23463a;
+
+  --disp-bg: #e3f4ea; --disp-bd: #3fa36b; --disp-fg: #1c6b42;
+  --vend-bg: #fbe5e3; --vend-bd: #d0574c; --vend-fg: #9b2c22;
+  --res-bg:  #fdf2d2; --res-bd:  #d9a422; --res-fg:  #7f5c06;
+  --perm-bg: #eceeed; --perm-bd: #9aa3a0; --perm-fg: #4f5855;
+
+  --f-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --surface: #1a201d; --fg: #e8ece9; --muted: #9aa5a0; --line: #2c3430; --accent: #8fd1b0;
+    --disp-bg: #15352a; --disp-bd: #3fa36b; --disp-fg: #8fe0b4;
+    --vend-bg: #3a1c1a; --vend-bd: #c85a50; --vend-fg: #f3a69e;
+    --res-bg:  #3a3015; --res-bd:  #c99a26; --res-fg:  #f1d27a;
+    --perm-bg: #262b29; --perm-bd: #6d7773; --perm-fg: #b9c1be;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201d; --fg: #e8ece9; --muted: #9aa5a0; --line: #2c3430; --accent: #8fd1b0;
+  --disp-bg: #15352a; --disp-bd: #3fa36b; --disp-fg: #8fe0b4;
+  --vend-bg: #3a1c1a; --vend-bd: #c85a50; --vend-fg: #f3a69e;
+  --res-bg:  #3a3015; --res-bd:  #c99a26; --res-fg:  #f1d27a;
+  --perm-bg: #262b29; --perm-bd: #6d7773; --perm-fg: #b9c1be;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 24px;
+}
+.wrap > *, .list > * { min-width: 0; }
+header { display: grid; gap: 4px; }
+.eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.1; margin: 0; color: var(--accent); text-wrap: balance;
+}
+.sub { color: var(--muted); margin: 0; }
+/* Logo da Tecnológica: cores originais; no tema escuro fica sobre uma placa clara */
+.marca { justify-self: start; margin-bottom: 14px; line-height: 0; }
+.marca .logo { display: block; width: clamp(170px, 42vw, 230px); height: auto; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .marca { background: #f5f6f4; padding: 10px 14px; border-radius: 10px; }
+}
+:root[data-theme="dark"] .marca { background: #f5f6f4; padding: 10px 14px; border-radius: 10px; }
+.contato {
+  justify-self: start; margin-top: 8px;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 99px;
+  background: var(--accent); color: var(--bg); text-decoration: none;
+  font-weight: 600; font-size: 14px;
+}
+.contato svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.contato b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.contato:hover { filter: brightness(1.1); }
+.contato:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Resumo / filtros */
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.chip {
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  display: grid; gap: 2px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  border-left: 5px solid var(--c-bd);
+  transition: opacity .15s, box-shadow .15s;
+}
+.chip:hover { box-shadow: 0 0 0 1px var(--c-bd); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip .n {
+  font-family: var(--f-display); font-weight: 700; font-size: 26px; line-height: 1.1;
+  color: var(--c-fg); font-variant-numeric: tabular-nums;
+}
+.chip .l { font-size: 13px; font-weight: 600; color: var(--muted); }
+.chip[aria-pressed="false"] { opacity: .45; }
+
+.disp { --c-bg: var(--disp-bg); --c-bd: var(--disp-bd); --c-fg: var(--disp-fg); }
+.vend { --c-bg: var(--vend-bg); --c-bd: var(--vend-bd); --c-fg: var(--vend-fg); }
+.res  { --c-bg: var(--res-bg);  --c-bd: var(--res-bd);  --c-fg: var(--res-fg); }
+.perm { --c-bg: var(--perm-bg); --c-bd: var(--perm-bd); --c-fg: var(--perm-fg); }
+
+.hint { font-size: 13px; color: var(--muted); margin: -12px 0 0; }
+
+/* Prédio */
+.tower {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px clamp(12px, 3vw, 24px) 22px;
+  display: grid; gap: 14px;
+}
+.tower h2 {
+  font-family: var(--f-display); font-weight: 700; font-size: 17px; margin: 0;
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+.tower h2 small { font-family: var(--f-body); font-weight: 500; font-size: 13px; color: var(--muted); }
+.floors { display: grid; gap: 8px; }
+.floor { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 8px; }
+.floor .lbl { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.units { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.u {
+  font: inherit; cursor: pointer; min-width: 0;
+  background: var(--c-bg); color: var(--c-fg); border: 1.5px solid var(--c-bd); border-radius: 8px;
+  padding: 6px 0; text-align: center; font-variant-numeric: tabular-nums;
+  display: grid; gap: 1px; line-height: 1.2;
+  transition: opacity .15s, box-shadow .15s;
+}
+.u b { font-weight: 700; font-size: 14px; }
+.u small { font-size: 11px; font-weight: 500; opacity: .85; white-space: nowrap; }
+.u:hover { box-shadow: 0 0 0 1px var(--c-bd); }
+.u:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.u.sel { box-shadow: 0 0 0 2px var(--fg); }
+.u.dim { opacity: .15; }
+@media (max-width: 420px) { .u b { font-size: 12.5px; } .u small { font-size: 10px; } .floor { grid-template-columns: 30px minmax(0,1fr); } }
+
+/* Detalhe da unidade (barra fixa embaixo) */
+.detail {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / .12);
+  padding-block: 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.detail-in { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+.detail-top { display: flex; align-items: center; gap: 10px; }
+.detail-top h3 { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin: 0; }
+.pill {
+  font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px;
+  background: var(--c-bg); color: var(--c-fg); border: 1px solid var(--c-bd);
+}
+.close {
+  margin-left: auto; font: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--muted);
+}
+.close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+@media (max-width: 560px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.facts div { display: grid; gap: 1px; }
+.facts dt { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.facts .big dd { color: var(--accent); }
+.detail p { margin: 0; color: var(--muted); }
+body.has-detail .wrap { padding-bottom: 220px; }
+
+/* Tabela de disponíveis */
+.list { display: grid; gap: 10px; }
+.list h2 { font-family: var(--f-display); font-weight: 700; font-size: 17px; margin: 0; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 14px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--disp-bg); }
+td:first-child { font-weight: 700; color: var(--disp-fg); }
+
+.ground { height: 6px; border-radius: 3px; background: var(--line); margin-left: 46px; }
+
+footer { font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { .chip, .u { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca"><svg class="logo" role="img" aria-label="Tecnológica Construtora" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 589.744 129.117"><defs><clipPath id="logo-clip"><path transform="matrix(1,0,0,-1,0,129.117)" d="M0 129.117H589.744V0H0Z"/></clipPath></defs><g><g clip-path="url(#logo-clip)"><path transform="matrix(1,0,0,-1,57.8759,122.6911)" d="M0 0V0C-29.331 0-53.109 23.778-53.109 53.109-53.109 82.441-29.331 106.218 0 106.218 29.331 106.218 53.109 82.441 53.109 53.109 53.109 23.778 29.331 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,57.1235,106.733409)" d="M0 0H38.669C29.025-9.826 15.605-15.92 .753-15.92-6.663-15.92-13.72-14.402-20.13-11.657-35.81-2.903-43.051 17.754-33.072 35.127L-18.5 60.499H-46.977C-44.365 65.844-40.882 70.68-36.716 74.834H-9.952L-1.088 90.261 4.678 100.308H22.217L15.306 88.276 7.523 74.727-.986 59.912-17.767 30.702C-25.62 17.04-15.755 0 0 0" fill="#aaa98f"/><path transform="matrix(1,0,0,-1,125.5638,81.25931)" d="M0 0-9.027-15.92H-65.608C-75.098-15.92-81.04-5.66-76.313 2.572L-55.923 38.062C-51.913 45.048-44.465 49.36-36.41 49.36H-10.836L-20.142 35.399-20.39 35.025H-40.836L-60.954 0Z" fill="#aaa98f"/><path transform="matrix(1,0,0,-1,189.2763,46.971109)" d="M0 0C-.174-.754 .116-1.276 .87-1.276H23.674C24.545-1.276 24.893-.87 24.719-.058 24.313 4.7 20.657 10.096 12.417 10.096 4.874 10.096 .696 5.28 0 0M-8.704-3.893C-8.704 11.135 2.553 18.214 12.476 18.214 26.808 18.214 34.467 7.886 33.539-6.099 33.481-7.143 32.668-7.723 31.566-7.723H1.16C.348-7.723-.174-8.187 .174-9 1.16-13.41 5.86-17.878 14.1-17.878 20.019-17.878 24.081-15.092 25.763-13.758 26.402-13.235 27.156-13.41 27.62-13.932L30.406-17.239C30.986-17.878 30.928-18.573 30.406-19.096 29.825-19.792 25.241-25.595 13.984-25.595 .116-25.595-8.704-16.949-8.704-3.893" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,250.3149,28.994706)" d="M0 0C5.512 0 9.864-1.393 13.462-4.12 14.216-4.7 14.158-5.454 13.636-6.209L10.677-10.212C10.271-10.851 9.516-11.025 8.762-10.561 6.615-9.168 3.481-7.949 0-7.949-8.472-7.949-13.462-14.448-13.462-21.934-13.462-29.361-8.472-35.802 0-35.802 3.888-35.802 6.963-34.641 9.168-32.958 9.864-32.436 10.677-32.494 11.257-33.132L14.564-36.788C15.087-37.31 15.319-38.064 14.449-38.877 10.851-42.242 5.628-43.867 0-43.867-12.708-43.867-22.05-34.003-22.05-21.934-22.05-9.864-12.708 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,306.5578,72.422809)" d="M0 0H-5.572C-6.277 0-6.848 .571-6.848 1.276V24.893C-6.848 33.365-12.278 35.221-17.767 35.221-22.311 35.221-25.263 34.351-26.797 33.828-27.446 33.596-27.8 33.074-27.8 32.378V1.276C-27.8 .464-28.272 0-29.04 0H-34.582C-35.287 0-35.858 .571-35.858 1.276V37.949C-35.858 38.935-35.455 39.631-34.648 39.921-29.459 42.068-24.098 43.113-17.814 43.113-4.727 43.113 1.21 37.542 1.21 25.183V1.276C1.21 .464 .749 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,336.8232,64.7965)" d="M0 0C7.718 0 13.404 5.57 13.404 13.926 13.404 22.224 7.718 27.852 0 27.852-7.659 27.852-13.345 22.224-13.345 13.926-13.345 5.57-7.659 0 0 0M0 35.86C12.708 35.86 21.992 25.995 21.992 13.926 21.992 1.799 12.708-8.066 0-8.066-12.65-8.066-21.933 1.799-21.933 13.926-21.933 25.995-12.65 35.86 0 35.86" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,391.105,72.422809)" d="M0 0H-13.788C-22.63 0-25.316 4.901-25.316 11.961V41.484C-25.316 42.243-24.869 42.71-24.085 42.71H-18.476C-17.803 42.71-17.258 42.164-17.258 41.491V13.471C-17.258 10.043-15.713 8.058-11.766 8.058H.018C.819 8.058 1.276 7.577 1.276 6.796V1.276C1.276 .571 .705 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,417.9347,64.7965)" d="M0 0C7.718 0 13.404 5.57 13.404 13.926 13.404 22.224 7.718 27.852 0 27.852-7.659 27.852-13.345 22.224-13.345 13.926-13.345 5.57-7.659 0 0 0M0 35.86C12.708 35.86 21.992 25.995 21.992 13.926 21.992 1.799 12.708-8.066 0-8.066-12.65-8.066-21.933 1.799-21.933 13.926-21.933 25.995-12.65 35.86 0 35.86" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,466.5197,28.809006)" d="M0 0C7.88 0 14.279-3.134 18.19-8.936 18.782-9.748 18.487-10.503 17.775-10.909L13.332-13.752C12.68-14.216 11.85-14.1 11.258-13.404 8.354-9.574 4.799-7.949 0-7.949-8.237-7.949-13.569-13.578-13.569-21.992-13.569-30.347-7.644-35.917 .829-35.917 5.925-35.917 9.302-34.641 11.672-31.972 12.087-31.508 12.087-31.044 12.087-30.638V-26.614C12.087-26.11 11.85-25.885 11.377-25.885H.412C-.261-25.885-.807-25.34-.807-24.666V-20.672C-.807-19.887-.333-19.439 .436-19.439H18.901C19.671-19.439 20.145-19.903 20.145-20.715L20.086-33.249C20.086-33.829 19.968-34.235 19.612-34.757 15.346-41.082 8.946-43.867 .592-43.867-12.621-43.867-22.161-34.293-22.161-21.992-22.161-9.632-13.155 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,530.5125,28.994706)" d="M0 0C5.513 0 9.865-1.393 13.462-4.12 14.216-4.7 14.158-5.454 13.636-6.209L10.677-10.212C10.271-10.851 9.516-11.025 8.762-10.561 6.615-9.168 3.482-7.949 0-7.949-8.472-7.949-13.462-14.448-13.462-21.934-13.462-29.361-8.472-35.802 0-35.802 3.888-35.802 6.963-34.641 9.168-32.958 9.865-32.436 10.677-32.494 11.257-33.132L14.564-36.788C15.087-37.31 15.319-38.064 14.448-38.877 10.851-42.242 5.628-43.867 0-43.867-12.708-43.867-22.05-34.003-22.05-21.934-22.05-9.864-12.708 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,575.9907,64.622509)" d="M0 0C.638 .116 .929 .581 .929 1.219V9.691C.929 10.387 .581 10.793-.057 10.909-1.509 11.199-4.758 11.78-9.052 11.78-16.015 11.78-18.684 9.11-18.684 5.28-18.684 .987-14.912-.928-8.355-.928-3.54-.928-1.044-.348 0 0M-27.511 5.048C-27.511 13.752-21.128 18.975-9.407 18.975-5.346 18.975-3.141 18.626-.413 18.22 .341 18.104 .631 18.51 .631 19.149 .573 24.545-1.632 28.027-9.639 28.027-14.803 28.027-19.387 26.866-21.186 26.286-22.115 26.054-22.753 26.286-22.985 27.272L-24.088 31.914C-24.262 32.668-23.971 33.249-23.218 33.481-20.839 34.177-15.036 35.686-8.131 35.686 5.506 35.686 8.987 29.303 8.987 17.118V-4.468C8.987-5.28 8.697-5.802 8.117-5.976 3.474-7.717-2.444-8.298-8.885-8.298-21.013-8.298-27.511-3.365-27.511 5.048" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,500.9348,72.422809)" d="M0 0H-5.976C-6.551 0-7.017 .466-7.017 1.041V41.669C-7.017 42.243-6.551 42.71-5.976 42.71H0C.575 42.71 1.041 42.243 1.041 41.669V1.041C1.041 .466 .575 0 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,426.0255,22.460602)" d="M0 0-15.38-.062C-16.92-.119-18.2 1.114-18.2 2.655-18.2 4.079-17.101 5.262-15.681 5.367L-.302 6.298C1.275 6.415 2.619 5.167 2.619 3.586V2.718C2.619 1.255 1.462 .054 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,157.1914,28.175507)" d="M0 0H.957C5.873 0 10.789 .001 15.705-.001 17.407-.001 18.09-.68 18.093-2.368 18.096-3.806 18.097-5.244 18.093-6.682 18.087-8.287 17.414-8.954 15.79-8.955 10.847-8.958 5.905-8.956 .963-8.956H.046C.028-9.301 .002-9.579 .002-9.856 0-16.995-.003-24.134 .002-31.273 .004-33.649 1.143-34.878 3.531-34.902 8.185-34.951 12.84-34.921 17.495-34.924 17.809-34.924 18.123-34.914 18.436-34.928 20.093-35.002 20.647-35.591 20.649-37.272 20.65-38.815 20.661-40.358 20.644-41.9 20.632-43.088 19.948-43.861 18.764-43.865 13.326-43.88 7.878-44.048 2.451-43.788-4.093-43.474-8.913-38.257-8.943-31.707-8.999-19.391-8.965-7.074-8.956 5.242-8.954 7.208-8.383 7.744-6.427 7.745-5.041 7.746-3.655 7.75-2.269 7.744-.647 7.737-.007 7.089-.001 5.444 .005 3.667 0 1.891 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,150.3562,100.798709)" d="M0 0C0 5.707 4.393 10.026 10.213 10.026 14.006 10.026 17.235 8.149 18.962 5.22L16.146 3.531C14.982 5.557 12.804 6.909 10.213 6.909 6.271 6.909 3.342 3.943 3.342 0 3.342-3.942 6.271-6.909 10.213-6.909 12.804-6.909 14.982-5.557 16.146-3.528L18.962-5.218C17.235-8.147 14.006-10.025 10.213-10.025 4.393-10.025 0-5.707 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,188.8468,100.798709)" d="M0 0C0 3.943-2.929 6.909-6.834 6.909-10.776 6.909-13.705 3.943-13.705 0-13.705-3.942-10.776-6.909-6.834-6.909-2.929-6.909 0-3.942 0 0M-17.047 0C-17.047 5.707-12.654 10.026-6.834 10.026-1.051 10.026 3.342 5.707 3.342 0 3.342-5.707-1.051-10.025-6.834-10.025-12.654-10.025-17.047-5.707-17.047 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,214.3457,98.54581)" d="M0 0V-11.827H-3.229V-1.013C-3.229 2.403-5.407 4.656-8.824 4.656-12.353 4.656-14.681 2.366-14.681-1.088V-11.827H-17.911V7.323H-14.681V4.394C-13.179 6.572-10.776 7.773-7.773 7.773-3.117 7.773 0 4.694 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,218.0307,107.819408)" d="M0 0 1.802 2.328C3.229 .863 5.257-.075 7.735-.075 10.251-.075 12.166 .901 12.166 2.628 12.166 4.467 10.025 5.031 7.51 5.632 4.356 6.42 .638 7.398 .638 11.415 .638 15.131 4.018 17.047 7.96 17.047 11.002 17.047 13.367 15.882 14.982 14.419L13.179 12.054C11.903 13.292 10.101 14.118 7.998 14.118 5.782 14.118 3.943 13.255 3.943 11.603 3.943 9.724 6.12 9.2 8.674 8.599 11.828 7.848 15.507 6.909 15.507 2.929 15.507-.863 12.091-3.004 7.773-3.004 4.393-3.004 1.765-1.691 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,242.3271,94.15181)" d="M0 0V-10.589C0-12.655 1.126-13.556 3.079-13.556 4.13-13.556 4.956-13.255 5.745-12.842V-15.882C4.769-16.41 3.755-16.671 2.403-16.671-1.314-16.671-3.229-14.644-3.229-11.114V0H-6.684V2.929H-3.229V8.072H0V2.929H5.745V0Z" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,262.6059,90.92261)" d="M0 0V-3.341H-.638C-4.694-3.341-7.172-5.894-7.172-9.876V-19.45H-10.401V-.3H-7.172V-3.605C-5.745-1.315-3.492 0-.638 0Z" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,265.9119,102.7879)" d="M0 0V11.565H3.229V.451C3.229-2.779 5.407-4.92 8.674-4.92 11.94-4.92 14.118-2.779 14.118 .451V11.565H17.347V0C17.347-4.843 13.893-8.035 8.674-8.035 3.454-8.035 0-4.843 0 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,293.5527,94.15181)" d="M0 0V-10.589C0-12.655 1.126-13.556 3.079-13.556 4.13-13.556 4.956-13.255 5.745-12.842V-15.882C4.769-16.41 3.755-16.671 2.403-16.671-1.314-16.671-3.229-14.644-3.229-11.114V0H-6.684V2.929H-3.229V8.072H0V2.929H5.745V0Z" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,318.4875,100.798709)" d="M0 0C0 3.943-2.929 6.909-6.834 6.909-10.776 6.909-13.705 3.943-13.705 0-13.705-3.942-10.776-6.909-6.834-6.909-2.929-6.909 0-3.942 0 0M-17.047 0C-17.047 5.707-12.654 10.026-6.834 10.026-1.051 10.026 3.342 5.707 3.342 0 3.342-5.707-1.051-10.025-6.834-10.025-12.654-10.025-17.047-5.707-17.047 0" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,336.4767,90.92261)" d="M0 0V-3.341H-.638C-4.694-3.341-7.172-5.894-7.172-9.876V-19.45H-10.401V-.3H-7.172V-3.605C-5.745-1.315-3.492 0-.638 0Z" fill="#1b2f27"/><path transform="matrix(1,0,0,-1,354.9531,100.798709)" d="M0 0C0 3.943-2.929 6.909-6.834 6.909-10.776 6.909-13.705 3.943-13.705 0-13.705-3.942-10.776-6.909-6.834-6.909-2.929-6.909 0-3.942 0 0M3.229 9.576V-9.574H0V-6.12C-1.615-8.523-4.243-10.025-7.435-10.025-12.917-10.025-17.009-5.707-17.009 0-17.009 5.707-12.917 10.026-7.435 10.026-4.243 10.026-1.615 8.524 0 6.121V9.576Z" fill="#1b2f27"/></g></g></svg></div>
+    <span class="eyebrow">Tabela de disponibilidade</span>
+    <h1>Residencial Morumbi</h1>
+    <p class="sub">Torre Única · 80 unidades · 14 andares</p>
+    <a class="contato" href="https://wa.me/5544991599815?text=Ol%C3%A1!%20Tenho%20interesse%20no%20Residencial%20Morumbi." target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+      <span>Fale com vendas <b>(44) 99159-9815</b></span>
+    </a>
+  </header>
+
+  <div class="summary" id="summary" role="group" aria-label="Filtrar por situação"></div>
+  <p class="hint">Toque em uma situação para destacar só essas unidades. Toque em uma unidade para ver área, garagem e preço.</p>
+
+  <section class="tower" aria-label="Mapa da torre">
+    <h2>Torre Única <small>do 14º ao 1º andar</small></h2>
+    <div class="floors" id="floors"></div>
+    <div class="ground" aria-hidden="true"></div>
+  </section>
+
+  <section class="list" aria-label="Unidades disponíveis">
+    <h2>Unidades disponíveis</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Unidade</th><th>Área privativa</th><th>Garagem</th><th>Preço</th><th>R$/m²</th></tr></thead>
+        <tbody id="avail"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Valores de tabela, sujeitos a alteração sem aviso prévio; confirme pelo (44) 99159-9815. Situação atualizada em 17/12/2026 às 07:39.</footer>
+</div>
+
+<div class="detail" id="detail" hidden role="dialog" aria-labelledby="d-title">
+  <div class="detail-in">
+    <div class="detail-top">
+      <h3 id="d-title"></h3>
+      <span class="pill" id="d-status"></span>
+      <button type="button" class="close" id="d-close" aria-label="Fechar">×</button>
+    </div>
+    <dl class="facts" id="d-facts"></dl>
+    <p id="d-note" hidden>Unidade vendida.</p>
+  </div>
+</div>
+
+<script>
+const STATUS = {
+  D: { cls: "disp", label: "Disponíveis" },
+  V: { cls: "vend", label: "Vendidas" },
+  R: { cls: "res",  label: "Reservadas" },
+};
+const NAMES = { D: "Disponível", V: "Vendida", R: "Reservada" };
+
+// Andar -> situação das unidades (final 01 a 06), da aba Geral. D=disponível, V=vendida, R=reservada
+const FLOORS = [
+  [14, { 3: "V", 6: "V" }],
+  [13, "DDDDDD"],
+  [12, "DDDDVD"],
+  [11, "DDDVDD"],
+  [10, "DDVDDD"],
+  [9, "DDVVVV"],
+  [8, "VVDVDD"],
+  [7, "VVVVVV"],
+  [6, "VVVVVD"],
+  [5, "VVVVDV"],
+  [4, "VVVVDV"],
+  [3, "VVVVVD"],
+  [2, "VVVVDD"],
+  [1, "VVDRDD"],
+];
+
+// Unidade -> [área privativa m², garagem m², preço de tabela R$, R$/m²] (planilha "Tabela 1 Morumbi"; gerado por python\residencial.py)
+const VALUES = {
+  101: [53.34, 10.8, 388825, 7289.56],
+  102: [53.16, 10.8, 388825, 7314.24],
+  103: [60.16, 11.7, 478950, 7961.27],
+  104: [59.23, 10.8, 478950, 8086.27],
+  105: [59.23, 10.8, 478950, 8086.27],
+  106: [60.16, 10.8, 478950, 7961.27],
+  201: [53.34, 10.8, 393975, 7386.11],
+  202: [53.16, 10.8, 393975, 7411.12],
+  203: [60.16, 10.8, 484100, 8046.88],
+  204: [59.23, 10.8, 484100, 8173.22],
+  205: [59.23, 10.8, 484100, 8173.22],
+  206: [60.16, 10.8, 484100, 8046.88],
+  301: [53.34, 10.8, 399125, 7482.66],
+  302: [53.16, 10.8, 399125, 7507.99],
+  303: [60.16, 10.8, 489250, 8132.48],
+  304: [59.23, 10.8, 489250, 8260.17],
+  305: [59.23, 10.8, 489250, 8260.17],
+  306: [60.16, 10.8, 489250, 8132.48],
+  401: [53.34, 10.8, 404275, 7579.21],
+  402: [53.16, 10.8, 404275, 7604.87],
+  403: [60.16, 10.8, 504700, 8389.3],
+  404: [59.23, 10.8, 504700, 8521.02],
+  405: [59.23, 10.8, 504700, 8521.02],
+  406: [60.16, 10.8, 504700, 8389.3],
+  501: [53.34, 10.8, 396550, 7434.38],
+  502: [53.16, 10.8, 396550, 7459.56],
+  503: [60.16, 10.8, 509850, 8474.9],
+  504: [59.23, 10.8, 509850, 8607.97],
+  505: [59.23, 10.8, 509850, 8607.97],
+  506: [60.16, 11.7, 515000, 8560.51],
+  601: [53.34, 10.8, 414575, 7772.31],
+  602: [53.16, 10.8, 414575, 7798.63],
+  606: [60.16, 11.7, 520150, 8646.11],
+  701: [53.34, 10.8, 430025, 8061.96],
+  702: [53.16, 10.8, 430025, 8089.26],
+  703: [60.16, 14.625, 535600, 8902.93],
+  704: [59.23, 14.625, 535600, 9042.71],
+  706: [60.16, 11.7, 530450, 8817.32],
+  801: [53.34, 10.8, 453900, 8509.56],
+  802: [53.16, 11.7, 459000, 8634.31],
+  803: [60.16, 14.625, 540600, 8986.04],
+  804: [59.23, 14.625, 540600, 9127.13],
+  805: [59.23, 16, 545700, 9213.24],
+  806: [60.16, 16, 545700, 9070.81],
+  901: [53.34, 16, 478950, 8979.19],
+  902: [53.16, 16, 478950, 9009.59],
+  1001: [53.34, 21.6, 494400, 9268.84],
+  1002: [53.16, 21.6, 494400, 9300.23],
+  1003: [60.16, 21.6, 566100, 9409.91],
+  1004: [59.23, 21.6, 566100, 9557.66],
+  1005: [59.23, 10.8, 540600, 9127.13],
+  1006: [60.16, 10.8, 540600, 8986.04],
+  1101: [53.34, 10.8, 473800, 8882.64],
+  1102: [53.16, 10.8, 473800, 8912.72],
+  1103: [60.16, 10.8, 551050, 9159.74],
+  1104: [59.23, 10.8, 551050, 9303.56],
+  1105: [59.23, 11.25, 556200, 9390.51],
+  1106: [60.16, 23.4, 576300, 9579.45],
+  1201: [53.34, 10.8, 478950, 8979.19],
+  1202: [53.16, 10.8, 478950, 9009.59],
+  1203: [60.16, 11.25, 561350, 9330.95],
+  1204: [59.23, 10.8, 556200, 9390.51],
+  1205: [59.23, 21.6, 581400, 9815.97],
+  1206: [60.16, 21.6, 581400, 9664.23],
+  1301: [53.34, 10.8, 484100, 9075.74],
+  1302: [53.16, 10.8, 484100, 9106.47],
+  1303: [60.16, 21.6, 586500, 9749.0],
+  1304: [59.23, 21.6, 586500, 9902.08],
+  1305: [59.23, 21.6, 586500, 9902.08],
+  1306: [60.16, 21.6, 586500, 9749.0],
+  1403: [70.98, 22.5, 700103.09, 9863.39],
+  1406: [71, 22.5, 700103.09, 9860.61],
+};
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const m2 = v => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²`;
+const mil = v => `${Math.round(v / 1000)} mil`;
+
+const units = [];
+const floorsEl = document.getElementById("floors");
+for (const [floor, spec] of FLOORS) {
+  const row = document.createElement("div");
+  row.className = "floor";
+  row.innerHTML = `<span class="lbl">${floor}º</span>`;
+  const grid = document.createElement("div");
+  grid.className = "units";
+  for (let i = 1; i <= 6; i++) {
+    const st = typeof spec === "string" ? spec[i - 1] : spec[i];
+    if (!st) { grid.appendChild(document.createElement("div")); continue; }
+    const num = `${floor}${String(i).padStart(2, "0")}`;
+    const val = VALUES[num];
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = `u ${STATUS[st].cls}`;
+    cell.innerHTML = `<b>${num}</b><small>${val ? mil(val[2]) : "vendida"}</small>`;
+    cell.dataset.st = st;
+    cell.dataset.num = num;
+    cell.setAttribute("aria-label", `Unidade ${num}: ${NAMES[st]}${val ? ", " + brl.format(val[2]) : ""}`);
+    cell.addEventListener("click", () => openDetail(num));
+    units.push(cell);
+    grid.appendChild(cell);
+  }
+  row.appendChild(grid);
+  floorsEl.appendChild(row);
+}
+
+const active = new Set(Object.keys(STATUS));
+const summary = document.getElementById("summary");
+for (const [key, s] of Object.entries(STATUS)) {
+  const n = units.filter(u => u.dataset.st === key).length;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = `f-${key}`;
+  b.className = `chip ${s.cls}`;
+  b.setAttribute("aria-pressed", "true");
+  b.innerHTML = `<span class="n">${n}</span><span class="l">${s.label}</span>`;
+  b.addEventListener("click", () => {
+    // Primeiro clique isola a situação; cliques seguintes somam/removem
+    if (active.size === Object.keys(STATUS).length) { active.clear(); active.add(key); }
+    else if (active.has(key)) { active.delete(key); if (!active.size) Object.keys(STATUS).forEach(k => active.add(k)); }
+    else active.add(key);
+    render();
+  });
+  summary.appendChild(b);
+}
+function render() {
+  for (const k of Object.keys(STATUS)) document.getElementById(`f-${k}`).setAttribute("aria-pressed", String(active.has(k)));
+  for (const u of units) u.classList.toggle("dim", !active.has(u.dataset.st));
+}
+
+const detail = document.getElementById("detail");
+function openDetail(num) {
+  const cell = units.find(u => u.dataset.num === num);
+  const st = cell.dataset.st;
+  const val = VALUES[num];
+  units.forEach(u => u.classList.toggle("sel", u === cell));
+  document.getElementById("d-title").textContent = `Unidade ${num}`;
+  const pill = document.getElementById("d-status");
+  pill.className = `pill ${STATUS[st].cls}`;
+  pill.textContent = NAMES[st];
+  document.getElementById("d-facts").innerHTML = val ? `
+    <div><dt>Área privativa</dt><dd>${m2(val[0])}</dd></div>
+    <div><dt>Garagem</dt><dd>${m2(val[1])}</dd></div>
+    <div class="big"><dt>Preço</dt><dd>${brl.format(val[2])}</dd></div>
+    <div><dt>Valor por m²</dt><dd>${brl.format(val[3])}</dd></div>` : "";
+  document.getElementById("d-note").hidden = !!val;
+  detail.hidden = false;
+  document.body.classList.add("has-detail");
+}
+function closeDetail() {
+  detail.hidden = true;
+  document.body.classList.remove("has-detail");
+  units.forEach(u => u.classList.remove("sel"));
+}
+document.getElementById("d-close").addEventListener("click", closeDetail);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+
+const avail = document.getElementById("avail");
+for (const u of [...units].sort((a, b) => a.dataset.num - b.dataset.num)) {
+  const val = VALUES[u.dataset.num];
+  if (u.dataset.st !== "D" || !val) continue;
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${u.dataset.num}</td><td>${m2(val[0])}</td><td>${m2(val[1])}</td><td>${brl.format(val[2])}</td><td>${brl.format(val[3])}</td>`;
+  tr.addEventListener("click", () => openDetail(u.dataset.num));
+  avail.appendChild(tr);
+}
+</script>
+
+</body>
+</html>
